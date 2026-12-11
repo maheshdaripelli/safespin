@@ -1,5 +1,5 @@
 import seed from './data.json';
-export const demoMode=(import.meta as any).env.VITE_APP_MODE==='demo';
+export const demoMode=(import.meta as any).env.VITE_APP_MODE!=='live';
 const started=Date.now();
 function snapshot(){
  const d=JSON.parse(JSON.stringify(seed)) as typeof seed;
