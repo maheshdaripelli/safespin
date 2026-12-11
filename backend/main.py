@@ -94,3 +94,14 @@ def login(req:Account):
     with accounts() as db: row=db.execute('SELECT name,salt,digest FROM users WHERE email=?',(req.email.strip().lower(),)).fetchone()
     if not row or not hmac.compare_digest(row[2],digest(req.password,row[1])): raise HTTPException(401,'Invalid email or password')
     return {'name':row[0]}
+
+@app.get('/api/public/stores')
+def public_stores():
+    data = snapshot()
+    result = []
+    for store in data['stores']:
+        if store['status'] != 'Active':
+            continue
+        machines = [{k:m[k] for k in ('id','name','type','status','remaining')} for m in data['machines'] if m['store']==store['id']]
+        result.append({'id':store['id'],'name':store['name'],'city':store['city'],'available':sum(m['status']=='Available' for m in machines),'running':sum(m['status']=='Running' for m in machines),'machines':machines})
+    return {'stores':result,'source':'synthetic'}
