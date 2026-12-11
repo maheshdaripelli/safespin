@@ -1,0 +1,488 @@
+{
+  "stores": [
+    {
+      "id": 1,
+      "name": "Spin Central",
+      "city": "Austin, TX",
+      "status": "Active",
+      "progress": 100
+    },
+    {
+      "id": 2,
+      "name": "Fresh Fold",
+      "city": "Round Rock, TX",
+      "status": "Active",
+      "progress": 100
+    },
+    {
+      "id": 3,
+      "name": "Wash House",
+      "city": "Cedar Park, TX",
+      "status": "Active",
+      "progress": 100
+    },
+    {
+      "id": 4,
+      "name": "Clean Corner",
+      "city": "Georgetown, TX",
+      "status": "In onboarding",
+      "progress": 65
+    }
+  ],
+  "machines": [
+    {
+      "id": "1-01",
+      "store": 1,
+      "name": "Washer 01",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 12,
+      "remaining": 8,
+      "duration": 30
+    },
+    {
+      "id": "1-02",
+      "store": 1,
+      "name": "Washer 02",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 13,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "1-03",
+      "store": 1,
+      "name": "Washer 03",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 14,
+      "remaining": 12,
+      "duration": 30
+    },
+    {
+      "id": "1-04",
+      "store": 1,
+      "name": "Washer 04",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 15,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "1-05",
+      "store": 1,
+      "name": "Washer 05",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 16,
+      "remaining": 16,
+      "duration": 30
+    },
+    {
+      "id": "1-06",
+      "store": 1,
+      "name": "Washer 06",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 17,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "1-07",
+      "store": 1,
+      "name": "Washer 07",
+      "type": "Washer",
+      "status": "Maintenance",
+      "cycles": 18,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "1-08",
+      "store": 1,
+      "name": "Washer 08",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 19,
+      "remaining": 22,
+      "duration": 30
+    },
+    {
+      "id": "1-09",
+      "store": 1,
+      "name": "Dryer 09",
+      "type": "Dryer",
+      "status": "Available",
+      "cycles": 20,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "1-10",
+      "store": 1,
+      "name": "Dryer 10",
+      "type": "Dryer",
+      "status": "Running",
+      "cycles": 21,
+      "remaining": 26,
+      "duration": 40
+    },
+    {
+      "id": "1-11",
+      "store": 1,
+      "name": "Dryer 11",
+      "type": "Dryer",
+      "status": "Offline",
+      "cycles": 22,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "1-12",
+      "store": 1,
+      "name": "Dryer 12",
+      "type": "Dryer",
+      "status": "Available",
+      "cycles": 23,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "2-01",
+      "store": 2,
+      "name": "Washer 01",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 12,
+      "remaining": 8,
+      "duration": 30
+    },
+    {
+      "id": "2-02",
+      "store": 2,
+      "name": "Washer 02",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 13,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "2-03",
+      "store": 2,
+      "name": "Washer 03",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 14,
+      "remaining": 12,
+      "duration": 30
+    },
+    {
+      "id": "2-04",
+      "store": 2,
+      "name": "Washer 04",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 15,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "2-05",
+      "store": 2,
+      "name": "Washer 05",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 16,
+      "remaining": 16,
+      "duration": 30
+    },
+    {
+      "id": "2-06",
+      "store": 2,
+      "name": "Washer 06",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 17,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "2-07",
+      "store": 2,
+      "name": "Washer 07",
+      "type": "Washer",
+      "status": "Maintenance",
+      "cycles": 18,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "2-08",
+      "store": 2,
+      "name": "Washer 08",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 19,
+      "remaining": 22,
+      "duration": 30
+    },
+    {
+      "id": "2-09",
+      "store": 2,
+      "name": "Dryer 09",
+      "type": "Dryer",
+      "status": "Available",
+      "cycles": 20,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "2-10",
+      "store": 2,
+      "name": "Dryer 10",
+      "type": "Dryer",
+      "status": "Running",
+      "cycles": 21,
+      "remaining": 26,
+      "duration": 40
+    },
+    {
+      "id": "2-11",
+      "store": 2,
+      "name": "Dryer 11",
+      "type": "Dryer",
+      "status": "Offline",
+      "cycles": 22,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "2-12",
+      "store": 2,
+      "name": "Dryer 12",
+      "type": "Dryer",
+      "status": "Available",
+      "cycles": 23,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "3-01",
+      "store": 3,
+      "name": "Washer 01",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 12,
+      "remaining": 8,
+      "duration": 30
+    },
+    {
+      "id": "3-02",
+      "store": 3,
+      "name": "Washer 02",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 13,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "3-03",
+      "store": 3,
+      "name": "Washer 03",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 14,
+      "remaining": 12,
+      "duration": 30
+    },
+    {
+      "id": "3-04",
+      "store": 3,
+      "name": "Washer 04",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 15,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "3-05",
+      "store": 3,
+      "name": "Washer 05",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 16,
+      "remaining": 16,
+      "duration": 30
+    },
+    {
+      "id": "3-06",
+      "store": 3,
+      "name": "Washer 06",
+      "type": "Washer",
+      "status": "Available",
+      "cycles": 17,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "3-07",
+      "store": 3,
+      "name": "Washer 07",
+      "type": "Washer",
+      "status": "Maintenance",
+      "cycles": 18,
+      "remaining": 0,
+      "duration": 30
+    },
+    {
+      "id": "3-08",
+      "store": 3,
+      "name": "Washer 08",
+      "type": "Washer",
+      "status": "Running",
+      "cycles": 19,
+      "remaining": 22,
+      "duration": 30
+    },
+    {
+      "id": "3-09",
+      "store": 3,
+      "name": "Dryer 09",
+      "type": "Dryer",
+      "status": "Available",
+      "cycles": 20,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "3-10",
+      "store": 3,
+      "name": "Dryer 10",
+      "type": "Dryer",
+      "status": "Running",
+      "cycles": 21,
+      "remaining": 26,
+      "duration": 40
+    },
+    {
+      "id": "3-11",
+      "store": 3,
+      "name": "Dryer 11",
+      "type": "Dryer",
+      "status": "Offline",
+      "cycles": 22,
+      "remaining": 0,
+      "duration": 40
+    },
+    {
+      "id": "3-12",
+      "store": 3,
+      "name": "Dryer 12",
+      "type": "Dryer",
+      "status": "Available",
+      "cycles": 23,
+      "remaining": 0,
+      "duration": 40
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-104",
+      "store": 1,
+      "title": "Payment received, cycle not started",
+      "severity": "High",
+      "status": "Needs approval",
+      "owner": "Store owner",
+      "detail": "Refund recommendation: $5.00. Machine event and payment matched."
+    },
+    {
+      "id": "INC-105",
+      "store": 2,
+      "title": "Washer requires maintenance",
+      "severity": "Medium",
+      "status": "Assigned",
+      "owner": "Maintenance team",
+      "detail": "Inspection requested; awaiting technician confirmation."
+    },
+    {
+      "id": "INC-106",
+      "store": 3,
+      "title": "Machine connectivity interrupted",
+      "severity": "Medium",
+      "status": "Monitoring",
+      "owner": "FreeByrd",
+      "detail": "Provider status is stale; no action authorized."
+    }
+  ],
+  "transactions": [
+    {
+      "id": "TXN-200",
+      "store": 1,
+      "amount": 4.5,
+      "status": "Paid",
+      "date": "Dec 11, 9:00 AM"
+    },
+    {
+      "id": "TXN-201",
+      "store": 2,
+      "amount": 5.25,
+      "status": "Paid",
+      "date": "Dec 11, 10:07 AM"
+    },
+    {
+      "id": "TXN-202",
+      "store": 3,
+      "amount": 6.0,
+      "status": "Refunded",
+      "date": "Dec 11, 11:14 AM"
+    },
+    {
+      "id": "TXN-203",
+      "store": 1,
+      "amount": 6.75,
+      "status": "Paid",
+      "date": "Dec 11, 9:21 AM"
+    },
+    {
+      "id": "TXN-204",
+      "store": 2,
+      "amount": 7.5,
+      "status": "Paid",
+      "date": "Dec 11, 10:28 AM"
+    },
+    {
+      "id": "TXN-205",
+      "store": 3,
+      "amount": 8.25,
+      "status": "Paid",
+      "date": "Dec 11, 11:35 AM"
+    },
+    {
+      "id": "TXN-206",
+      "store": 1,
+      "amount": 9.0,
+      "status": "Paid",
+      "date": "Dec 11, 9:42 AM"
+    },
+    {
+      "id": "TXN-207",
+      "store": 2,
+      "amount": 9.75,
+      "status": "Paid",
+      "date": "Dec 11, 10:49 AM"
+    },
+    {
+      "id": "TXN-208",
+      "store": 3,
+      "amount": 10.5,
+      "status": "Paid",
+      "date": "Dec 11, 11:56 AM"
+    }
+  ]
+}
