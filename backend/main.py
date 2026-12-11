@@ -127,7 +127,7 @@ def create_support(req:SupportRequest):
     if req.machine and not any(m['id']==req.machine and m['store']==req.store for m in data['machines']):
         raise HTTPException(400,'Unknown machine for this store')
     reference=secrets.token_urlsafe(24)
-    record={'reference':reference,'store':req.store,'machine':req.machine,'category':req.category,'status':'Awaiting human review','update':'Request recorded locally. No refund or external escalation has been executed.'}
+    record={'reference':reference,'store':req.store,'machine':req.machine,'category':req.category,'status':'Request submitted','update':'Your request has been received. Keep your reference to check its status.'}
     with support_db() as db:
         db.execute('INSERT INTO support_requests VALUES (?,?)',(reference,json.dumps({**record,'description':req.description,'payment_reference':req.payment_reference})))
     return record
@@ -138,6 +138,8 @@ def track_support(reference:str):
         row=db.execute('SELECT payload FROM support_requests WHERE reference=?',(reference,)).fetchone()
     if not row: raise HTTPException(404,'Request not found')
     record=json.loads(row[0])
+    if record['status']=='Awaiting human review':
+        record.update(status='Request submitted',update='Your request has been received. Keep your reference to check its status.')
     return {k:record[k] for k in ('reference','store','machine','category','status','update')}
 
 class CustomerQuestion(BaseModel):
@@ -152,3 +154,31 @@ def customer_assistant(req:CustomerQuestion):
         return {'answer':result.choices[0].message.content or 'Please use Report an issue.'}
     except Exception:
         raise HTTPException(502,'Customer assistant unavailable. Use Report an issue.')
+
+@app.get('/api/reports/operations')
+def operations_report(store: str = 'all'):
+    from io import BytesIO
+    from datetime import datetime, timezone
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.utils import get_column_letter
+    data=snapshot()
+    names={str(s['id']):s['name'] for s in data['stores']}
+    if store!='all' and store not in names: raise HTTPException(404,'Store not found')
+    machines=[m for m in data['machines'] if store=='all' or str(m['store'])==store]
+    if not machines: raise HTTPException(404,'No report records available')
+    wb=Workbook(); ws=wb.active; ws.title='Operations'
+    ws.append(['Machine ID','Machine','Store','Type','Status','Cycles today','Remaining minutes'])
+    for m in machines:
+        ws.append([m['id'],m['name'],names.get(str(m['store']),''),m['type'],m['status'],m['cycles'],m['remaining'] if m['status']=='Running' else 0])
+    for row in ws.iter_rows():
+        for c in row:
+            if c.data_type=='f': c.data_type='s'
+            if c.row==1:
+                c.fill=PatternFill('solid',fgColor='244BCE'); c.font=Font(bold=True,color='FFFFFF'); c.alignment=Alignment(vertical='center')
+            elif c.row%2==0: c.fill=PatternFill('solid',fgColor='EEF1FF')
+    for i,w in enumerate([18,24,26,18,20,18,24],1): ws.column_dimensions[get_column_letter(i)].width=w
+    ws.row_dimensions[1].height=25; ws.freeze_panes='A2'; ws.auto_filter.ref=ws.dimensions
+    meta=wb.create_sheet('Report information'); meta.append(['Store',names.get(store,'All stores')]); meta.append(['Generated UTC',datetime.now(timezone.utc).isoformat()]); meta.append(['Data source','Simulated operational snapshot']); meta.column_dimensions['A'].width=22; meta.column_dimensions['B'].width=48
+    out=BytesIO(); wb.save(out); out.seek(0)
+    return StreamingResponse(out,media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':'attachment; filename="safespin-operations.xlsx"'})
