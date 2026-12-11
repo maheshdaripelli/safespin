@@ -8,7 +8,7 @@ from groq import Groq
 from operations import snapshot, context
 load_dotenv(Path(__file__).with_name('.env'))
 app = FastAPI(title='SafeSpin24 Demo API')
-app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http://127.0.0.1:5173'], allow_methods=['GET','POST'], allow_headers=['*'])
+app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http://127.0.0.1:5173']+[v.strip().rstrip('/') for v in os.getenv('CORS_ORIGINS','').split(',') if v.strip()], allow_methods=['GET','POST'], allow_headers=['*'])
 @app.get('/api/dashboard')
 def dashboard():
     return snapshot()
@@ -76,7 +76,9 @@ class Account(BaseModel):
     password: str = Field(min_length=8,max_length=128)
     name: str = Field(default='',max_length=100)
 def accounts():
-    db=sqlite3.connect(Path(__file__).with_name('accounts.sqlite3'))
+    db_path=Path(os.getenv('SQLITE_PATH',str(Path(__file__).with_name('accounts.sqlite3'))))
+    db_path.parent.mkdir(parents=True,exist_ok=True)
+    db=sqlite3.connect(db_path,timeout=15)
     db.execute('CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, name TEXT, salt TEXT, digest TEXT)')
     return db
 def digest(password,salt):
