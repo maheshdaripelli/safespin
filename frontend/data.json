@@ -418,6 +418,24 @@
       "status": "Monitoring",
       "owner": "FreeByrd",
       "detail": "Provider status is stale; no action authorized."
+    },
+    {
+      "id": "INC-107",
+      "store": 1,
+      "title": "Sample connectivity recovery",
+      "severity": "Low",
+      "status": "Resolved",
+      "owner": "FreeByrd",
+      "detail": "Simulated recovery: machine connectivity restored; no external action executed."
+    },
+    {
+      "id": "INC-108",
+      "store": 2,
+      "title": "Sample cycle anomaly",
+      "severity": "Medium",
+      "status": "Investigating",
+      "owner": "FreeByrd",
+      "detail": "Simulated investigation: reviewing cycle telemetry."
     }
   ],
   "transactions": [
@@ -438,7 +456,7 @@
     {
       "id": "TXN-202",
       "store": 3,
-      "amount": 6.0,
+      "amount": 6,
       "status": "Refunded",
       "date": "Dec 11, 11:14 AM"
     },
@@ -466,7 +484,7 @@
     {
       "id": "TXN-206",
       "store": 1,
-      "amount": 9.0,
+      "amount": 9,
       "status": "Paid",
       "date": "Dec 11, 9:42 AM"
     },
