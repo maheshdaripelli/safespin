@@ -159,26 +159,34 @@ def customer_assistant(req:CustomerQuestion):
 def operations_report(store: str = 'all'):
     from io import BytesIO
     from datetime import datetime, timezone
-    from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill, Alignment
-    from openpyxl.utils import get_column_letter
+    from xml.sax.saxutils import escape
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
     data=snapshot()
     names={str(s['id']):s['name'] for s in data['stores']}
     if store!='all' and store not in names: raise HTTPException(404,'Store not found')
     machines=[m for m in data['machines'] if store=='all' or str(m['store'])==store]
     if not machines: raise HTTPException(404,'No report records available')
-    wb=Workbook(); ws=wb.active; ws.title='Operations'
-    ws.append(['Machine ID','Machine','Store','Type','Status','Cycles today','Remaining minutes'])
+    out=BytesIO()
+    doc=SimpleDocTemplate(out,pagesize=landscape(A4),leftMargin=36,rightMargin=36,topMargin=36,bottomMargin=40,title='SafeSpin24 Operations Report')
+    styles=getSampleStyleSheet()
+    navy=colors.HexColor('#17234B'); blue=colors.HexColor('#244BCE')
+    cell=ParagraphStyle('Cell',fontName='Helvetica',fontSize=9,leading=12,textColor=navy)
+    header=ParagraphStyle('Header',parent=cell,fontName='Helvetica-Bold',textColor=colors.white)
+    def p(v,style=cell): return Paragraph(escape(str(v)),style)
+    rows=[[p(v,header) for v in ['Machine ID','Machine','Store','Type','Status','Cycles today','Remaining (min)']]]
     for m in machines:
-        ws.append([m['id'],m['name'],names.get(str(m['store']),''),m['type'],m['status'],m['cycles'],m['remaining'] if m['status']=='Running' else 0])
-    for row in ws.iter_rows():
-        for c in row:
-            if c.data_type=='f': c.data_type='s'
-            if c.row==1:
-                c.fill=PatternFill('solid',fgColor='244BCE'); c.font=Font(bold=True,color='FFFFFF'); c.alignment=Alignment(vertical='center')
-            elif c.row%2==0: c.fill=PatternFill('solid',fgColor='EEF1FF')
-    for i,w in enumerate([18,24,26,18,20,18,24],1): ws.column_dimensions[get_column_letter(i)].width=w
-    ws.row_dimensions[1].height=25; ws.freeze_panes='A2'; ws.auto_filter.ref=ws.dimensions
-    meta=wb.create_sheet('Report information'); meta.append(['Store',names.get(store,'All stores')]); meta.append(['Generated UTC',datetime.now(timezone.utc).isoformat()]); meta.append(['Data source','Simulated operational snapshot']); meta.column_dimensions['A'].width=22; meta.column_dimensions['B'].width=48
-    out=BytesIO(); wb.save(out); out.seek(0)
-    return StreamingResponse(out,media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':'attachment; filename="safespin-operations.xlsx"'})
+        rows.append([p(v) for v in [m['id'],m['name'],names.get(str(m['store']),''),m['type'],m['status'],m['cycles'],m['remaining'] if m['status']=='Running' else 0]])
+    table=Table(rows,colWidths=[78,112,130,85,105,100,110],repeatRows=1,hAlign='LEFT')
+    table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),blue),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,colors.HexColor('#EEF1FF')]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),9),('LINEBELOW',(0,0),(-1,0),1,blue)]))
+    stamp=datetime.now(timezone.utc).strftime('%d %b %Y, %H:%M UTC')
+    story=[Paragraph('SAFESPIN24 | BYRDVIEW',styles['Heading3']),Paragraph('Store operations report',styles['Title']),p('Store: '+names.get(store,'All stores')),p('Generated: '+stamp),p('Machine records: '+str(len(machines))),Spacer(1,12),table,Spacer(1,12),p('Data source: simulated operational snapshot. Not verified historical data.')]
+    def footer(canvas,doc):
+        canvas.setFont('Helvetica',9); canvas.setFillColor(navy)
+        canvas.drawString(36,22,'SafeSpin24 | Operations report')
+        canvas.drawRightString(landscape(A4)[0]-36,22,'Page '+str(doc.page))
+    doc.build(story,onFirstPage=footer,onLaterPages=footer)
+    out.seek(0)
+    return StreamingResponse(out,media_type='application/pdf',headers={'Content-Disposition':'attachment; filename="safespin-operations.pdf"'})
