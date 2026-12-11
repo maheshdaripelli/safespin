@@ -40,3 +40,5 @@ body{background:#f5f6fa;color:#17234b}aside{background:#fff!important;color:#526
 
 /* Center authentication button labels */
 .authform .primary{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box}
+
+.supportsite .request-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}.supportsite .request-heading h2{margin:0}.supportsite .request-heading button{width:auto;flex:0 0 auto;margin:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
