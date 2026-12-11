@@ -105,3 +105,50 @@ def public_stores():
         machines = [{k:m[k] for k in ('id','name','type','status','remaining')} for m in data['machines'] if m['store']==store['id']]
         result.append({'id':store['id'],'name':store['name'],'city':store['city'],'available':sum(m['status']=='Available' for m in machines),'running':sum(m['status']=='Running' for m in machines),'machines':machines})
     return {'stores':result,'source':'synthetic'}
+
+# Customer support prototype: separate from owner assistant, no payment execution.
+class SupportRequest(BaseModel):
+    store: int
+    machine: str = Field(default='',max_length=80)
+    category: Literal['Machine problem','Payment problem','Refund request','Other assistance']
+    description: str = Field(min_length=5,max_length=1500)
+    payment_reference: str = Field(default='',max_length=100)
+
+def support_db():
+    db=accounts()
+    db.execute('CREATE TABLE IF NOT EXISTS support_requests (reference TEXT PRIMARY KEY, payload TEXT NOT NULL)')
+    return db
+
+@app.post('/api/public/support')
+def create_support(req:SupportRequest):
+    data=snapshot()
+    if not any(s['id']==req.store and s['status']=='Active' for s in data['stores']):
+        raise HTTPException(400,'Unknown store')
+    if req.machine and not any(m['id']==req.machine and m['store']==req.store for m in data['machines']):
+        raise HTTPException(400,'Unknown machine for this store')
+    reference=secrets.token_urlsafe(24)
+    record={'reference':reference,'store':req.store,'machine':req.machine,'category':req.category,'status':'Awaiting human review','update':'Request recorded locally. No refund or external escalation has been executed.'}
+    with support_db() as db:
+        db.execute('INSERT INTO support_requests VALUES (?,?)',(reference,json.dumps({**record,'description':req.description,'payment_reference':req.payment_reference})))
+    return record
+
+@app.get('/api/public/support/{reference}')
+def track_support(reference:str):
+    with support_db() as db:
+        row=db.execute('SELECT payload FROM support_requests WHERE reference=?',(reference,)).fetchone()
+    if not row: raise HTTPException(404,'Request not found')
+    record=json.loads(row[0])
+    return {k:record[k] for k in ('reference','store','machine','category','status','update')}
+
+class CustomerQuestion(BaseModel):
+    question: str = Field(min_length=1,max_length=1000)
+
+@app.post('/api/public/assistant')
+def customer_assistant(req:CustomerQuestion):
+    key,model=os.getenv('GROQ_API_KEY'),os.getenv('GROQ_MODEL')
+    if not key or not model: raise HTTPException(503,'Customer assistant is unavailable. Use Report an issue.')
+    try:
+        result=Groq(api_key=key,timeout=25,max_retries=0).chat.completions.create(model=model,messages=[{'role':'system','content':'You are the SafeSpin24 Customer Support Assistant. Help customers identify machine or payment issues and direct them to Report an issue to submit a request, or My requests to track it. Ask for store, machine identifier and issue details, never card details or passwords. Do not claim to access payments, execute refunds, contact staff or resolve issues. Do not provide equipment repair instructions. For immediate hazards advise moving away and contacting local emergency services if needed. No approved refund policy is configured; do not promise refunds. You have no access to owner records. Keep replies brief.'},{'role':'user','content':req.question}],temperature=0.2,max_completion_tokens=400)
+        return {'answer':result.choices[0].message.content or 'Please use Report an issue.'}
+    except Exception:
+        raise HTTPException(502,'Customer assistant unavailable. Use Report an issue.')
