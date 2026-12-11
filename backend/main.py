@@ -156,7 +156,7 @@ def customer_assistant(req:CustomerQuestion):
         raise HTTPException(502,'Customer assistant unavailable. Use Report an issue.')
 
 @app.get('/api/reports/operations')
-def operations_report(store: str = 'all'):
+def operations_report(store: str = 'all', type: str = 'All', status: str = 'All', search: str = ''):
     from io import BytesIO
     from datetime import datetime, timezone
     from xml.sax.saxutils import escape
@@ -167,7 +167,7 @@ def operations_report(store: str = 'all'):
     data=snapshot()
     names={str(s['id']):s['name'] for s in data['stores']}
     if store!='all' and store not in names: raise HTTPException(404,'Store not found')
-    machines=[m for m in data['machines'] if store=='all' or str(m['store'])==store]
+    machines=[m for m in data['machines'] if (store=='all' or str(m['store'])==store) and (type=='All' or m['type']==type) and (status=='All' or m['status']==status) and search.lower() in (str(m['id'])+' '+m['name']+' '+names.get(str(m['store']),'')).lower()]
     if not machines: raise HTTPException(404,'No report records available')
     out=BytesIO()
     doc=SimpleDocTemplate(out,pagesize=landscape(A4),leftMargin=36,rightMargin=36,topMargin=36,bottomMargin=40,title='SafeSpin24 Operations Report')
@@ -182,7 +182,7 @@ def operations_report(store: str = 'all'):
     table=Table(rows,colWidths=[78,112,130,85,105,100,110],repeatRows=1,hAlign='LEFT')
     table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),blue),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,colors.HexColor('#EEF1FF')]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),9),('LINEBELOW',(0,0),(-1,0),1,blue)]))
     stamp=datetime.now(timezone.utc).strftime('%d %b %Y, %H:%M UTC')
-    story=[Paragraph('SAFESPIN24 | BYRDVIEW',styles['Heading3']),Paragraph('Store operations report',styles['Title']),p('Store: '+names.get(store,'All stores')),p('Generated: '+stamp),p('Machine records: '+str(len(machines))),Spacer(1,12),table,Spacer(1,12),p('Data source: simulated operational snapshot. Not verified historical data.')]
+    story=[Paragraph('SAFESPIN24 | BYRDVIEW',styles['Heading3']),Paragraph('Store operations report',styles['Title']),p('Store: '+names.get(store,'All stores')),p('Generated: '+stamp),p('Machine records: '+str(len(machines))),p('Filters: '+type+' | '+status+' | Search: '+(search or 'None')),Spacer(1,12),table,Spacer(1,12),p('Data source: simulated operational snapshot. Not verified historical data.')]
     def footer(canvas,doc):
         canvas.setFont('Helvetica',9); canvas.setFillColor(navy)
         canvas.drawString(36,22,'SafeSpin24 | Operations report')
