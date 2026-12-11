@@ -42,3 +42,6 @@ body{background:#f5f6fa;color:#17234b}aside{background:#fff!important;color:#526
 .authform .primary{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box}
 
 .supportsite .request-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}.supportsite .request-heading h2{margin:0}.supportsite .request-heading button{width:auto;flex:0 0 auto;margin:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+
+/* Compact customer banner */
+.supportsite .laundryhero{min-height:0;padding-block:28px}.supportsite .laundryhero h1{font-size:clamp(34px,3.5vw,52px);margin:12px 0}.supportsite .laundryhero p{margin:12px 0}.supportsite .laundryart .laundry-photo{height:clamp(200px,19vw,270px)}.supportsite .laundryart .artcaption{justify-content:center;padding:10px 16px}.supportsite .laundryart .artcaption svg{width:20px;flex-shrink:0}@media(max-width:800px){.supportsite .laundryhero{padding-block:24px;gap:18px}.supportsite .laundryart .laundry-photo{height:200px}}@media(max-width:480px){.supportsite .laundryhero h1{font-size:34px}.supportsite .laundryart .laundry-photo{height:160px}}
