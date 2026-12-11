@@ -1,0 +1,16 @@
+[Unit]
+Description=SafeSpin24 FastAPI demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/safespin/backend
+EnvironmentFile=/home/ubuntu/safespin/backend/.env
+ExecStart=/home/ubuntu/safespin/backend/.venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
